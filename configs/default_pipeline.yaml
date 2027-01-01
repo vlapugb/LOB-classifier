@@ -1,0 +1,85 @@
+pipeline_version: "0.1.0"
+
+classes:
+  - Up
+  - Flat
+  - Down
+unknown_label: Unknown
+
+ingestion:
+  max_file_bytes: 20000000
+  max_pixels: 25000000
+  roi: null
+  dhash_size: 8
+  quality:
+    expected_width: 128
+    expected_height: 128
+    min_width: 32
+    min_height: 32
+    min_occupied_ratio: 0.01
+    max_occupied_ratio: 0.99
+    require_both_sides: true
+    min_right_edge_occupied_pixels: 2
+    right_edge_cols: 4
+    max_saturated_ratio: 0.80
+    check_blue_channel_empty: false
+    max_blue_mean: 5.0
+
+features:
+  cache_max_size: 1024
+  causal_embargo_seconds: 30.0
+  embedding_grid_rows: 8
+  embedding_grid_cols: 8
+  lob_heatmap:
+    ask_channel: 0
+    bid_channel: 1
+    horizontal_stride: 2
+    center_row: 64
+    intensity_min: 25.0
+    intensity_span: 230.0
+    gamma: 0.7
+    recent_ticks: 16
+    near_touch_ticks: 5
+    wall_intensity_threshold: 0.65
+    wall_min_persistence_ratio: 0.35
+
+# Register your own hypotheses with @register_hypothesis("<key>") and list them here:
+# hypotheses:
+#   - name: my_hypothesis
+#     key: my_hypothesis_key
+#     enabled: true
+#     weight: 1.0
+#     timeout_ms: 2000.0
+#     params: {}
+#     calibrator:
+#       type: identity
+hypotheses: []
+
+execution:
+  mode: cascade
+  allow_cache_lookup: true
+  parallel_within_tier: false
+  early_exit:
+    enabled: true
+    min_tier: 0
+    min_active_hypotheses: 2
+    min_confidence: 0.85
+    min_margin: 0.45
+    block_on_conflict: true
+
+arbitration:
+  strategy: weighted_voting
+  priority_min_confidence: 0.60
+  consensus_min_agreement: 0.60
+  conflict:
+    max_disagreement_ratio: 0.45
+    max_js_divergence: 0.30
+    policy: fallback_weighted
+  gate:
+    min_confidence: 0.40
+    min_margin: 0.05
+    min_active_hypotheses: 1
+
+telemetry:
+  sink: memory
+  jsonl_path: null
