@@ -30,6 +30,10 @@ from lob_classifier.evaluation.stats import (
     spearman_correlation,
 )
 from lob_classifier.evaluation.synthetic import SyntheticLOBHeatmapGenerator
+from lob_classifier.evaluation.verify_flat_activity import (
+    FlatActivityValidationReport,
+    verify_flat_activity_hypothesis,
+)
 
 __all__ = [
     "CascadeComparison",
@@ -39,6 +43,7 @@ __all__ = [
     "DatasetSample",
     "EvaluationReport",
     "EvaluationRunner",
+    "FlatActivityValidationReport",
     "KruskalWallisResult",
     "ManifestDatasetLoader",
     "MannWhitneyResult",
@@ -58,4 +63,5 @@ __all__ = [
     "quartile_flat_chi_square",
     "rankdata_average",
     "spearman_correlation",
+    "verify_flat_activity_hypothesis",
 ]

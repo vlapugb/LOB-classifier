@@ -49,6 +49,23 @@ def _linear_slope(values: np.ndarray) -> float:
     return float(np.sum((x - x_mean) * (values - y_mean)) / denom)
 
 
+def _sobel_x_abs(channel: np.ndarray) -> np.ndarray:
+    """Compute normalized 3x3 horizontal Sobel gradient magnitude ``|∇xI|``."""
+    h, w = channel.shape
+    if h < 3 or w < 3:
+        return np.zeros((0, 0), dtype=np.float32)
+    gx = (
+        -channel[:-2, :-2]
+        - 2.0 * channel[1:-1, :-2]
+        - channel[2:, :-2]
+        + channel[:-2, 2:]
+        + 2.0 * channel[1:-1, 2:]
+        + channel[2:, 2:]
+    ) / 8.0
+    result: np.ndarray = np.abs(gx).astype(np.float32, copy=False)
+    return result
+
+
 def _detect_wall(
     norm_intensity: np.ndarray,
     vol: np.ndarray,
@@ -174,6 +191,18 @@ class LOBHeatmapExtractor:
         price_slope_recent = _linear_slope(-recent_mid.astype(np.float64))
 
         price_range_ticks = float(mid_row.max() - mid_row.min()) if ticks > 0 else 0.0
+        mid_vertical_range = price_range_ticks
+        mid_polyline_length = (
+            float(np.sum(np.sqrt(1.0 + np.diff(mid_row.astype(np.float64)) ** 2)))
+            if ticks >= 2
+            else 0.0
+        )
+        ask_sobel = _sobel_x_abs(ask_int / 255.0)
+        bid_sobel = _sobel_x_abs(bid_int / 255.0)
+        if ask_sobel.size > 0 and bid_sobel.size > 0:
+            sobel_x_mean = float(0.5 * (float(ask_sobel.mean()) + float(bid_sobel.mean())))
+        else:
+            sobel_x_mean = 0.0
         recent_price_range_ticks = (
             float(recent_mid.max() - recent_mid.min()) if recent_mid.size > 0 else 0.0
         )
@@ -302,6 +331,9 @@ class LOBHeatmapExtractor:
             "recent_price_change_ticks": float(recent_price_change_ticks),
             "price_slope_recent": float(price_slope_recent),
             "price_range_ticks": float(price_range_ticks),
+            "mid_vertical_range": float(mid_vertical_range),
+            "mid_polyline_length": float(mid_polyline_length),
+            "sobel_x_mean": float(sobel_x_mean),
             "recent_price_range_ticks": float(recent_price_range_ticks),
             "price_volatility": float(price_volatility),
             "mean_spread_ticks": float(mean_spread_ticks),

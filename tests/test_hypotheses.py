@@ -147,8 +147,8 @@ class _FixedHypothesis(BaseHypothesis):
 # ---------------------------------------------------------------------------
 
 
-def test_default_registry_starts_empty() -> None:
-    assert default_registry.keys() == ()
+def test_default_registry_contains_flat_activity() -> None:
+    assert default_registry.keys() == ("flat_activity",)
 
 
 def test_base_helpers_ok_and_abstain() -> None:

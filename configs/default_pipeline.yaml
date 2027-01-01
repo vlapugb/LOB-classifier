@@ -43,17 +43,22 @@ features:
     wall_intensity_threshold: 0.65
     wall_min_persistence_ratio: 0.35
 
-# Register your own hypotheses with @register_hypothesis("<key>") and list them here:
-# hypotheses:
-#   - name: my_hypothesis
-#     key: my_hypothesis_key
-#     enabled: true
-#     weight: 1.0
-#     timeout_ms: 2000.0
-#     params: {}
-#     calibrator:
-#       type: identity
-hypotheses: []
+hypotheses:
+  - name: flat_activity
+    key: flat_activity
+    enabled: true
+    weight: 1.0
+    timeout_ms: 2000.0
+    params:
+      sobel_ref: 0.015
+      range_ref: 4.0
+      excess_length_ref: 4.0
+      w_sobel: 0.50
+      w_range: 0.25
+      w_length: 0.25
+      abstain_when_active: false
+    calibrator:
+      type: identity
 
 execution:
   mode: cascade
