@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from collections import deque
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
@@ -47,6 +48,60 @@ def _linear_slope(values: np.ndarray) -> float:
     if denom <= _EPS:
         return 0.0
     return float(np.sum((x - x_mean) * (values - y_mean)) / denom)
+
+
+def _extract_horizontal_wall_components(
+    channel: np.ndarray,
+    *,
+    brightness_threshold: int,
+    min_aspect_ratio: float,
+    min_width_ticks: int,
+) -> tuple[float, float, float, int, bool]:
+    """Extract 4-connected horizontal bright bands from a single channel tick grid."""
+    ys, xs = np.nonzero(channel >= float(brightness_threshold))
+    if ys.size == 0:
+        return (0.0, 0.0, 0.0, 0, False)
+
+    points = set(zip(ys.tolist(), xs.tolist(), strict=True))
+    max_width = 0
+    max_area = 0
+    total_area = 0
+    band_count = 0
+
+    while points:
+        sy, sx = points.pop()
+        queue: deque[tuple[int, int]] = deque([(sy, sx)])
+        min_y = max_y = sy
+        min_x = max_x = sx
+        area = 0
+        while queue:
+            y, x = queue.popleft()
+            area += 1
+            if y < min_y:
+                min_y = y
+            if y > max_y:
+                max_y = y
+            if x < min_x:
+                min_x = x
+            if x > max_x:
+                max_x = x
+            for ny, nx in ((y - 1, x), (y + 1, x), (y, x - 1), (y, x + 1)):
+                if (ny, nx) in points:
+                    points.remove((ny, nx))
+                    queue.append((ny, nx))
+
+        width = max_x - min_x + 1
+        height = max_y - min_y + 1
+        if width / height >= min_aspect_ratio:
+            band_count += 1
+            total_area += area
+            if width > max_width:
+                max_width = width
+            if area > max_area:
+                max_area = area
+
+    has_wall = max_width >= min_width_ticks
+    return (float(max_width), float(max_area), float(total_area), band_count, has_wall)
 
 
 def _detect_wall(
@@ -261,6 +316,31 @@ class LOBHeatmapExtractor:
             ask_wall_delta = 0.0
             bid_wall_delta = 0.0
 
+        (
+            ask_cc_max_width,
+            ask_cc_max_area,
+            ask_cc_total_area,
+            ask_cc_band_count,
+            has_ask_wall,
+        ) = _extract_horizontal_wall_components(
+            ask_int,
+            brightness_threshold=cfg.wall_brightness_threshold,
+            min_aspect_ratio=cfg.wall_min_aspect_ratio,
+            min_width_ticks=cfg.wall_min_width_ticks,
+        )
+        (
+            bid_cc_max_width,
+            bid_cc_max_area,
+            bid_cc_total_area,
+            bid_cc_band_count,
+            has_bid_wall,
+        ) = _extract_horizontal_wall_components(
+            bid_int,
+            brightness_threshold=cfg.wall_brightness_threshold,
+            min_aspect_ratio=cfg.wall_min_aspect_ratio,
+            min_width_ticks=cfg.wall_min_width_ticks,
+        )
+
         h_scale = float(max(height, 1))
         raw_vector = np.array(
             [
@@ -312,5 +392,15 @@ class LOBHeatmapExtractor:
             "bid_wall_distance_ticks": float(bid_wall_distance_ticks),
             "ask_wall_delta": float(ask_wall_delta),
             "bid_wall_delta": float(bid_wall_delta),
+            "ask_cc_max_width": float(ask_cc_max_width),
+            "ask_cc_max_area": float(ask_cc_max_area),
+            "ask_cc_total_area": float(ask_cc_total_area),
+            "ask_cc_band_count": int(ask_cc_band_count),
+            "has_ask_wall": bool(has_ask_wall),
+            "bid_cc_max_width": float(bid_cc_max_width),
+            "bid_cc_max_area": float(bid_cc_max_area),
+            "bid_cc_total_area": float(bid_cc_total_area),
+            "bid_cc_band_count": int(bid_cc_band_count),
+            "has_bid_wall": bool(has_bid_wall),
             "feature_vector": feature_vector,
         }

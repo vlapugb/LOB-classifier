@@ -30,6 +30,11 @@ from lob_classifier.evaluation.stats import (
     spearman_correlation,
 )
 from lob_classifier.evaluation.synthetic import SyntheticLOBHeatmapGenerator
+from lob_classifier.evaluation.verify_liquidity_wall import (
+    LiquidityWallValidationReport,
+    WallMannWhitneyResult,
+    verify_liquidity_wall_hypothesis,
+)
 
 __all__ = [
     "CascadeComparison",
@@ -40,6 +45,7 @@ __all__ = [
     "EvaluationReport",
     "EvaluationRunner",
     "KruskalWallisResult",
+    "LiquidityWallValidationReport",
     "ManifestDatasetLoader",
     "MannWhitneyResult",
     "PredictionRecord",
@@ -47,6 +53,7 @@ __all__ = [
     "SpearmanResult",
     "SyntheticLOBHeatmapGenerator",
     "TargetInfo",
+    "WallMannWhitneyResult",
     "chi_square_2x2",
     "chi_square_contingency",
     "compute_agreement_matrix",
@@ -58,4 +65,5 @@ __all__ = [
     "quartile_flat_chi_square",
     "rankdata_average",
     "spearman_correlation",
+    "verify_liquidity_wall_hypothesis",
 ]

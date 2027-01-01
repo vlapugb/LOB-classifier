@@ -99,6 +99,9 @@ class LOBHeatmapFeatureConfig(_StrictConfig):
     near_touch_ticks: int = Field(default=5, ge=1)
     wall_intensity_threshold: float = Field(default=0.65, ge=0.0, le=1.0)
     wall_min_persistence_ratio: float = Field(default=0.35, ge=0.0, le=1.0)
+    wall_brightness_threshold: int = Field(default=220, ge=1, le=255)
+    wall_min_aspect_ratio: float = Field(default=3.0, gt=0.0)
+    wall_min_width_ticks: int = Field(default=24, ge=1)
 
     @model_validator(mode="after")
     def _validate_distinct_channels(self) -> LOBHeatmapFeatureConfig:

@@ -60,12 +60,12 @@ class _DummyHypothesis(BaseHypothesis):
 
 
 class TestPipelineEndToEnd:
-    def test_from_yaml_has_no_hypotheses_and_abstains_cleanly(
+    def test_from_yaml_loads_liquidity_wall_hypothesis(
         self,
         sample_lob_rgb: np.ndarray,
     ) -> None:
         pipeline = LOBClassifierPipeline.from_yaml(DEFAULT_YAML)
-        assert pipeline.hypotheses == ()
+        assert [h.name for h in pipeline.hypotheses] == ["liquidity_wall"]
 
         payload = RawImagePayload(
             array=sample_lob_rgb,
@@ -73,12 +73,9 @@ class TestPipelineEndToEnd:
         )
         result = pipeline.classify(payload)
 
-        assert result.decision.status == DecisionStatus.ABSTAINED
-        assert result.decision.label == "Unknown"
-        assert result.decision.is_abstained is True
         assert result.trace.quality_report is not None
         assert result.trace.quality_report.passed is True
-        assert result.trace.hypothesis_outputs == []
+        assert [o.name for o in result.trace.hypothesis_outputs] == ["liquidity_wall"]
         assert len(result.trace.content_hash) == 64
         assert len(result.trace.phash) == 16
         assert isinstance(pipeline.telemetry_sink, InMemoryTelemetrySink)
