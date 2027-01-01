@@ -49,6 +49,20 @@ def _linear_slope(values: np.ndarray) -> float:
     return float(np.sum((x - x_mean) * (values - y_mean)) / denom)
 
 
+def _nonzero_shannon_entropy(channel: np.ndarray, *, num_bins: int, min_val: float) -> float:
+    """Compute Shannon entropy (bits, log2) over nonzero pixel histogram bins."""
+    vals = channel[channel > 0.0]
+    if vals.size == 0:
+        return 0.0
+    clipped = np.clip(vals, min_val, 255.0)
+    counts, _ = np.histogram(clipped, bins=num_bins, range=(min_val, 255.0))
+    total = float(counts.sum())
+    if total <= 0.0:
+        return 0.0
+    probs = counts[counts > 0].astype(np.float64) / total
+    return float(-np.sum(probs * np.log2(probs)))
+
+
 def _detect_wall(
     norm_intensity: np.ndarray,
     vol: np.ndarray,
@@ -261,6 +275,23 @@ class LOBHeatmapExtractor:
             ask_wall_delta = 0.0
             bid_wall_delta = 0.0
 
+        entropy_ask = _nonzero_shannon_entropy(
+            ask_int,
+            num_bins=cfg.entropy_num_bins,
+            min_val=cfg.intensity_min,
+        )
+        entropy_bid = _nonzero_shannon_entropy(
+            bid_int,
+            num_bins=cfg.entropy_num_bins,
+            min_val=cfg.intensity_min,
+        )
+        entropy_combined = _nonzero_shannon_entropy(
+            np.maximum(ask_int, bid_int),
+            num_bins=cfg.entropy_num_bins,
+            min_val=cfg.intensity_min,
+        )
+        entropy_diff_bid_ask = entropy_bid - entropy_ask
+
         h_scale = float(max(height, 1))
         raw_vector = np.array(
             [
@@ -312,5 +343,9 @@ class LOBHeatmapExtractor:
             "bid_wall_distance_ticks": float(bid_wall_distance_ticks),
             "ask_wall_delta": float(ask_wall_delta),
             "bid_wall_delta": float(bid_wall_delta),
+            "entropy_ask": float(entropy_ask),
+            "entropy_bid": float(entropy_bid),
+            "entropy_combined": float(entropy_combined),
+            "entropy_diff_bid_ask": float(entropy_diff_bid_ask),
             "feature_vector": feature_vector,
         }

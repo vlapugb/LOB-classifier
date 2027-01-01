@@ -30,18 +30,27 @@ from lob_classifier.evaluation.stats import (
     spearman_correlation,
 )
 from lob_classifier.evaluation.synthetic import SyntheticLOBHeatmapGenerator
+from lob_classifier.evaluation.verify_brightness_entropy import (
+    BrightnessEntropyValidationReport,
+    EntropyRocAucResult,
+    PairwiseMannWhitneyResult,
+    verify_brightness_entropy_hypothesis,
+)
 
 __all__ = [
+    "BrightnessEntropyValidationReport",
     "CascadeComparison",
     "ClassifierMetrics",
     "ConditionalProbabilityResult",
     "ContingencyChiSquareResult",
     "DatasetSample",
+    "EntropyRocAucResult",
     "EvaluationReport",
     "EvaluationRunner",
     "KruskalWallisResult",
     "ManifestDatasetLoader",
     "MannWhitneyResult",
+    "PairwiseMannWhitneyResult",
     "PredictionRecord",
     "QuartileChiSquareResult",
     "SpearmanResult",
@@ -58,4 +67,5 @@ __all__ = [
     "quartile_flat_chi_square",
     "rankdata_average",
     "spearman_correlation",
+    "verify_brightness_entropy_hypothesis",
 ]

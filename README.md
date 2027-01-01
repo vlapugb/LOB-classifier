@@ -31,6 +31,12 @@ uv run mypy src
 uv run python examples/run_hypothesis_demo.py
 ```
 
+### Verify `brightness_entropy` Statistically
+
+```bash
+uv run python examples/verify_brightness_entropy_hypothesis.py --split val
+```
+
 ### Run on the Included Dataset
 
 The processed dataset lives at `data/processed/btc-lob-heatmaps/` (see [data/README.md](data/README.md) for the dataset card and [scripts/generate_heatmaps.py](scripts/generate_heatmaps.py) for the builder CLI).

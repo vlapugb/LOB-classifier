@@ -42,18 +42,22 @@ features:
     near_touch_ticks: 5
     wall_intensity_threshold: 0.65
     wall_min_persistence_ratio: 0.35
+    entropy_num_bins: 32
 
-# Register your own hypotheses with @register_hypothesis("<key>") and list them here:
-# hypotheses:
-#   - name: my_hypothesis
-#     key: my_hypothesis_key
-#     enabled: true
-#     weight: 1.0
-#     timeout_ms: 2000.0
-#     params: {}
-#     calibrator:
-#       type: identity
-hypotheses: []
+hypotheses:
+  - name: brightness_entropy
+    key: brightness_entropy
+    enabled: true
+    weight: 1.0
+    timeout_ms: 2000.0
+    params:
+      entropy_ref: 3.5
+      entropy_scale: 0.8
+      diff_scale: 0.5
+      flat_polarity: 1.0
+      diff_polarity: 1.0
+    calibrator:
+      type: identity
 
 execution:
   mode: cascade
