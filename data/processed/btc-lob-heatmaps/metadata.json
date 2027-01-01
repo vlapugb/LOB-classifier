@@ -1,0 +1,54 @@
+{
+  "source_csv": "1-09-1-20.csv",
+  "source_rows": 3730870,
+  "tick_size": 0.1,
+  "n_levels": 10,
+  "window_ticks": 64,
+  "window_seconds": 16.0,
+  "horizon_k": 40,
+  "horizon_seconds": 10.0,
+  "horizon_ref_k": 20,
+  "horizon_ref_seconds": 5.0,
+  "stride_ticks": 200,
+  "max_gap_ms": 2000,
+  "image_shape": [
+    128,
+    128,
+    3
+  ],
+  "image_mode": "RGB",
+  "channels": {
+    "R": "ask_intensity",
+    "G": "bid_intensity",
+    "B": "unused_zero"
+  },
+  "center_row": 64,
+  "horizontal_resize": "np.repeat(grid, 2, axis=1)",
+  "volume_quantile_train": 0.99,
+  "q99_train_log1p_qty": 3.8868487768794253,
+  "gamma": 0.7,
+  "intensity_min_occupied": 25.0,
+  "intensity_span_occupied": 230.0,
+  "labeling_formula": "ret = (mean(mid[t+1..t+k]) - mid[t]) / mid[t]",
+  "alpha_train": 1.998242736384741e-05,
+  "alpha_train_bps": 0.1998242736384741,
+  "split_method": "chronological 70/15/15 on non-overlapping valid windows",
+  "total_images": 18579,
+  "counts": {
+    "train": {
+      "Up": 4363,
+      "Flat": 4335,
+      "Down": 4307
+    },
+    "val": {
+      "Up": 1080,
+      "Flat": 654,
+      "Down": 1053
+    },
+    "test": {
+      "Up": 865,
+      "Flat": 992,
+      "Down": 930
+    }
+  }
+}
